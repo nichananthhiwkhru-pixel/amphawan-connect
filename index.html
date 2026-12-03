@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amphawan Connect</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f1fc;color:#302449}
+header{background:linear-gradient(120deg,#56349a,#9572d5);color:white;text-align:center;padding:30px 15px}
+header h1{margin:0;font-size:30px}
+header p{margin:8px 0 0}
+nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;background:white;padding:12px}
+button{border:0;border-radius:9px;padding:11px 17px;cursor:pointer;font-size:15px}
+nav button,.soft{background:#eee7fa;color:#55358e}
+button.active,.primary{background:#7049b8;color:white}
+main{max-width:850px;margin:25px auto;padding:0 14px}
+.panel{background:white;padding:23px;border-radius:15px;box-shadow:0 3px 14px #ddd4ec;margin-bottom:18px}
+h2{color:#56349a;margin-top:0}
+label{display:block;font-weight:bold;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d9d0e8;border-radius:8px;font-size:15px}
+textarea{min-height:90px}
+.page{display:none}.page.show{display:block}
+.notice{background:#f2edfc;padding:12px;border-radius:9px;font-size:14px}
+.item{border:1px solid #e5deef;padding:15px;border-radius:10px;margin:12px 0}
+.tag{display:inline-block;background:#eee7fa;color:#593b92;border-radius:20px;padding:5px 10px;font-size:13px}
+.hidden{display:none}
+img.evidence{max-width:180px;display:block;margin-top:10px;border-radius:8px}
+footer{text-align:center;color:#888;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>Amphawan Connect</h1>
+<p>ระบบแจ้งพฤติกรรมและติดตามผล</p>
+<p>โรงเรียนม่วงสามสิบอัมพวันวิทยา</p>
+</header>
+
+<nav>
+<button class="active" onclick="page('home',this)">หน้าแรก</button>
+<button onclick="page('student',this)">แจ้งพฤติกรรม</button>
+<button onclick="page('track',this)">ติดตามรายงาน</button>
+<button onclick="page('teacherLogin',this)">สำหรับครู</button>
+</nav>
+
+<main>
+<section id="home" class="page show">
+<div class="panel" style="text-align:center">
+<h2>ยินดีต้อนรับสู่ Amphawan Connect</h2>
+<p>พื้นที่สำหรับแจ้งปัญหาและพฤติกรรมภายในโรงเรียน</p>
+<p class="notice">กรุณาแจ้งข้อมูลตามความเป็นจริง และเคารพสิทธิของผู้อื่น ทุกเรื่องต้องผ่านการตรวจสอบจากครูก่อนพิจารณาดำเนินการ</p>
+<button class="primary" onclick="page('student',document.querySelectorAll('nav button')[1])">เริ่มแจ้งพฤติกรรม</button>
+</div>
+</section>
+
+<section id="student" class="page">
+<div class="panel">
+<h2>📝 แจ้งพฤติกรรม</h2>
+<label>รหัสเข้าใช้งานนักเรียน</label>
+<input id="studentCode" placeholder="กรอกรหัส MAW">
+<label>รหัสนักเรียน</label>
+<input id="studentId" placeholder="กรอกรหัสนักเรียน">
+<label>ประเภทพฤติกรรม</label>
+<select id="type">
+<option value="">เลือกประเภท</option>
+<option>การแต่งกายไม่ถูกระเบียบ</option>
+<option>การมาสาย</option>
+<option>การใช้ถ้อยคำไม่เหมาะสม</option>
+<option>การไม่ปฏิบัติตามกฎโรงเรียน</option>
+<option>การทำลายทรัพย์สิน</option>
+<option>อื่น ๆ</option>
+</select>
+<label>รายละเอียดเหตุการณ์</label>
+<textarea id="detail" placeholder="ระบุรายละเอียด วัน เวลา และสถานที่"></textarea>
+<label>แนบรูปภาพ (ถ้ามี)</label>
+<input id="photo" type="file" accept="image/*">
+<img id="preview" class="evidence hidden">
+<br>
+<button class="primary" onclick="submitReport()">ส่งรายงาน</button>
+<div id="submitResult"></div>
+</div>
+</section>
+
+<section id="track" class="page">
+<div class="panel">
+<h2>🔎 ติดตามรายงาน</h2>
+<label>รหัสรายงาน</label>
+<input id="searchCode" placeholder="เช่น MAW123456">
+<button class="primary" onclick="track()">ค้นหารายงาน</button>
+<div id="trackResult"></div>
+</div>
+</section>
+
+<section id="teacherLogin" class="page">
+<div class="panel">
+<h2>🔐 เข้าสู่ระบบครู</h2>
+<label>รหัสครู</label>
+<input id="teacherCode" type="password" placeholder="กรอกรหัสครู">
+<button class="primary" onclick="teacherLogin()">เข้าสู่ระบบ</button>
+<p id="loginMessage"></p>
+</div>
+</section>
+
+<section id="teacher" class="page">
+<div class="panel">
+<h2>👩‍🏫 ระบบตรวจสอบสำหรับครู</h2>
+<p class="notice">ข้อมูลในระบบนี้เป็นข้อมูลทดลอง กรุณาตรวจสอบข้อเท็จจริงและเปิดโอกาสให้ผู้เกี่ยวข้องชี้แจงก่อนพิจารณาคะแนน</p>
+<button class="soft" onclick="logout()">ออกจากระบบครู</button>
+<div id="reports"></div>
+</div>
+</section>
+</main>
+
+<footer>Amphawan Connect | ระบบต้นแบบสำหรับการประกวด</footer>
+
+<script>
+let reports=JSON.parse(localStorage.getItem("mawReports")||"[]");
+let photoData="";
+
+function save(){
+ localStorage.setItem("mawReports",JSON.stringify(reports));
+}
+function page(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("show"));
+ document.getElementById(id).classList.add("show");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+}
+document.getElementById("photo").addEventListener("change",function(){
+ let f=this.files[0];
+ if(!f){photoData="";return}
+ if(f.size>700000){alert("รูปภาพต้องมีขนาดไม่เกิน 700 KB");this.value="";return}
+ let reader=new FileReader();
+ reader.onload=()=>{
+ photoData=reader.result;
+ document.getElementById("preview").src=photoData;
+ document.getElementById("preview").classList.remove("hidden");
+ };
+ reader.readAsDataURL(f);
+});
+function submitReport(){
+ let code=document.getElementById("studentCode").value.trim();
+ let id=document.getElementById("studentId").value.trim();
+ let type=document.getElementById("type").value;
+ let detail=document.getElementById("detail").value.trim();
+ if(code!=="MAW"){alert("รหัสเข้าใช้งานไม่ถูกต้อง");return}
+ if(!id||!type||!detail){alert("กรุณากรอกข้อมูลให้ครบ");return}
+ let report={
+ code:"MAW"+Math.floor(100000+Math.random()*900000),
+ student:id,type,detail,photo:photoData,
+ date:new Date().toLocaleString("th-TH"),
+ status:"รอตรวจสอบ",result:"",points:0
+ };
+ reports.push(report);
+ save();
+ document.getElementById("submitResult").innerHTML=
+ '<p class="notice">ส่งรายงานแล้ว! รหัสรายงานของคุณคือ <b>'+report.code+'</b> กรุณาจดรหัสนี้ไว้ติดตามผล</p>';
+ ["studentCode","studentId","type","detail","photo"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("preview").classList.add("hidden");
+ photoData="";
+}
+function track(){
+ let code=document.getElementById("searchCode").value.trim().toUpperCase();
+ let r=reports.find(x=>x.code===code);
+ let out=document.getElementById("trackResult");
+ if(!r){out.innerHTML="<p>ไม่พบรายงาน กรุณาตรวจสอบรหัส</p>";return}
+ out.innerHTML='<div class="item"><b>รหัส:</b> '+esc(r.code)+
+ '<p><b>ประเภท:</b> '+esc(r.type)+'</p><p><b>วันที่:</b> '+esc(r.date)+
+ '</p><p><b>สถานะ:</b> <span class="tag">'+esc(r.status)+
+ '</span></p><p><b>ผลตรวจสอบ:</b> '+esc(r.result||"รอผลตรวจสอบ")+
+ '</p><p><b>คะแนนที่พิจารณาหัก:</b> '+r.points+'</p></div>';
+}
+function teacherLogin(){
+ if(document.getElementById("teacherCode").value==="TEACHER2026"){
+ document.getElementById("teacherCode").value="";
+ page("teacher",null);render();
+ }else{
+ document.getElementById("loginMessage").textContent="รหัสครูไม่ถูกต้อง";
+ }
+}
+function logout(){page("teacherLogin",document.querySelectorAll("nav button")[3])}
+function render(){
+ let out=document.getElementById("reports");
+ if(!reports.length){out.innerHTML="<p>ยังไม่มีรายงาน</p>";return}
+ out.innerHTML=reports.map((r,i)=>'<div class="item"><b>'+esc(r.code)+'</b> <span class="tag">'+esc(r.status)+'</span>'+
+ '<p>รหัสนักเรียน: '+esc(r.student)+'</p><p>ประเภท: '+esc(r.type)+'</p><p>รายละเอียด: '+esc(r.detail)+'</p>'+
+ '<p>วันที่: '+esc(r.date)+'</p>'+
+ (r.photo?'<img class="evidence" src="'+r.photo+'">':'')+
+ '<label>สถานะ</label><select id="status'+i+'">'+
+ ["รอตรวจสอบ","กำลังตรวจสอบ","ตรวจสอบแล้ว","ยุติเรื่อง"].map(s=>'<option '+(r.status===s?'selected':'')+'>'+s+'</option>').join("")+
+ '</select><label>ผลการตรวจสอบ</label><textarea id="result'+i+'">'+esc(r.result)+'</textarea>'+
+ '<label>คะแนนที่พิจารณาหัก (คะแนน)</label><input type="number" min="0" max="100" id="points'+i+'" value="'+r.points+'">'+
+ '<br><br><button class="primary" onclick="update('+i+')">บันทึกผล</button></div>').join("");
+}
+function update(i){
+ let status=document.getElementById("status"+i).value;
+ let result=document.getElementById("result"+i).value;
+ let points=Number(document.getElementById("points"+i).value);
+ if(points<0||points>100){alert("คะแนนต้องอยู่ระหว่าง 0-100");return}
+ if(points>0&&(status!=="ตรวจสอบแล้ว"||!result.trim())){
+ alert("กรุณาตรวจสอบและบันทึกผลก่อนพิจารณาคะแนน");return;
+ }
+ reports[i].status=status;
+ reports[i].result=result;
+ reports[i].points=points;
+ save();render();alert("บันทึกผลแล้ว");
+}
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+</script>
+</body>
+</html>
